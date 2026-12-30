@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tháp Pha Lê</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#07080f;color:#eef1ff;font:16px/1.5 "Segoe UI",Arial,sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.an{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+.thanh{height:14px;background:rgba(6,8,18,.72);border:1px solid rgba(255,255,255,.28);border-radius:3px;overflow:hidden;position:relative}
+.thanh i{position:absolute;inset:0;transform-origin:left;display:block}.thanh i.tre{background:#ffe9b0;transition:transform .5s .15s}
+#nguoi{position:absolute;left:28px;bottom:26px;width:min(330px,40vw)}#nguoi .thanh{margin-bottom:7px}
+#mau i.that{background:linear-gradient(#ff7c86,#d92b45)}#luc{height:8px!important}#luc i{background:linear-gradient(#a4f3c0,#33b26d)}#binh{font-weight:600;text-shadow:0 1px 4px #000}
+#boss{position:absolute;left:50%;top:26px;width:min(640px,74vw);transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000}
+#boss b{font-size:20px;letter-spacing:.5px}#boss .thanh{height:12px;margin-top:4px}#bmau i.that{background:linear-gradient(#ffcf7a,#e0702c)}
+#bang{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 4px 24px #000}#bang.hien{opacity:1}
+#bang h2{font-size:clamp(34px,6vw,68px);margin:0;font-weight:800;line-height:1.1}#bang p{margin:10px 0 0;font-size:clamp(16px,2vw,21px);color:#d5dcff}
+#nhac{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:7px 16px;background:rgba(8,10,22,.7);border-radius:6px;opacity:0;transition:opacity .3s;max-width:86vw;text-align:center}#nhac.hien{opacity:1}
+#dau{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,10,40,.75));opacity:0}
+#ngung{position:absolute;inset:0;background:rgba(120,140,190,.28);backdrop-filter:grayscale(.95) contrast(1.15);opacity:0;transition:opacity .15s}
+#clash{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);width:min(620px,84vw);text-align:center}#clash b{font-size:clamp(24px,4vw,40px);text-shadow:0 3px 14px #000}#clash .thanh{height:24px;margin-top:8px;background:linear-gradient(#ffd98a,#e08a1e)}#clash i{background:linear-gradient(#a6ecff,#2b8fe8)}
+#man{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(5,6,16,.35),rgba(5,6,16,.82));padding:24px;overflow:auto}
+#hop{max-width:760px;width:100%;margin:auto}#hop h1{font-size:clamp(44px,8vw,92px);line-height:1;margin:0 0 10px;font-weight:800;text-shadow:0 4px 30px #1b2a7a}#hop>p{max-width:58ch;color:#d3daf7;margin:0 0 20px;font-size:18px}
+button{font:inherit;font-weight:700;color:#0a0f22;background:#9fe4ff;border:0;border-radius:6px;padding:12px 24px;min-height:46px;margin:0 10px 10px 0;cursor:pointer}button:hover{background:#c9f1ff}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.phu{background:rgba(160,185,255,.18);color:#eaf0ff}button.phu:hover{background:rgba(160,185,255,.34)}button:disabled{opacity:.35;cursor:default}
+#tang{margin:6px 0 18px}#tang button{padding:8px 14px;min-height:42px;margin:0 8px 8px 0}
+dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 16px;margin:0;color:#cfd7f5}dt{font-weight:700;color:#fff}dd{margin:0}@media(max-width:640px){dl{grid-template-columns:auto 1fr}}
+#loi{color:#ffb0a0;white-space:pre-wrap;font:13px Consolas,monospace}
+@media(prefers-reduced-motion:reduce){#bang,#nhac{transition:none}}
+</style></head><body>
+<div id="hud" class="an">
+  <div id="ngung"></div><div id="dau"></div>
+  <div id="boss"><b id="bten"></b><div class="thanh" id="bmau"><i class="tre"></i><i class="that"></i></div></div>
+  <div id="bang"><h2></h2><p></p></div>
+  <div id="clash" class="an"><b>BẤM LIÊN TỤC chuột trái hoặc J!</b><div class="thanh"><i></i></div></div>
+  <div id="nhac"></div>
+  <div id="nguoi"><div class="thanh" id="mau"><i class="tre"></i><i class="that"></i></div><div class="thanh" id="luc"><i></i></div><div id="binh"></div></div>
+</div>
+<div id="man"><div id="hop"><h1 id="tieu">Tháp Pha Lê</h1><p id="ta">Đang tải…</p><div id="nut"></div><div id="tang"></div>
+<dl id="phim"><dt>W A S D</dt><dd>Di chuyển</dd><dt>Chuột / mũi tên</dt><dd>Xoay góc nhìn</dd><dt>Chuột trái / J</dt><dd>Chém, liên hoàn 3 đòn</dd><dt>Chuột phải / K</dt><dd>Đỡ đòn, bấm đúng lúc để phản</dd><dt>Space</dt><dd>Lăn né, không trúng đòn khi lăn</dd><dt>Q</dt><dd>Uống bình máu</dd><dt>Tab</dt><dd>Khóa góc nhìn vào boss</dd><dt>Esc / M</dt><dd>Tạm dừng / tắt nhạc</dd></dl>
+<div id="loi"></div></div></div>
+<script src="am-thanh.js"></script><script src="game.js"></script>
+</body></html>

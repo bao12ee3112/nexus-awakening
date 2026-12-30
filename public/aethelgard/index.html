@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHELGARD — Lục Địa Bị Phong Ấn (FPV)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070911;
+      --plate: rgba(10, 14, 24, 0.84);
+      --plate-strong: rgba(8, 11, 20, 0.94);
+      --line: rgba(196, 214, 240, 0.18);
+      --line-gold: rgba(232, 188, 92, 0.45);
+      --text: #eef2fb;
+      --muted: #9aa7c2;
+      --gold: #f0c264;
+      --cyan: #5ce6ff;
+      --crimson: #e94356;
+      --emerald: #44d692;
+      --mana: #4b8bff;
+      --spirit: #ffbd4a;
+      --poison: #b958ff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas#gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .an { display: none !important; }
+    .num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+    /* ================= FULLSCREEN ANIME VFX OVERLAYS (NO BACKDROP-FILTER) ================= */
+    #vfx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    #v-hurt {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(215, 22, 48, 0.82) 100%);
+      opacity: 0;
+      transition: opacity 0.08s linear;
+    }
+
+    #v-mystic {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, rgba(30, 150, 215, 0.06) 35%, rgba(16, 130, 210, 0.44) 100%);
+      box-shadow: inset 0 0 90px rgba(92, 230, 255, 0.55);
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+
+    #v-poison {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(90, 20, 130, 0.08) 38%, rgba(126, 26, 180, 0.68) 100%);
+      opacity: 0;
+      transition: opacity 0.2s ease-out;
+    }
+
+    #v-parry {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 240, 180, 0.28) 0%, rgba(255, 195, 70, 0.45) 55%, rgba(255, 160, 40, 0.72) 100%);
+      opacity: 0;
+      transition: opacity 0.06s linear;
+    }
+
+    #v-zoom {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(4, 7, 14, 0.76) 100%);
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
+    }
+
+    #v-time {
+      position: absolute;
+      inset: 0;
+      background: rgba(130, 150, 210, 0.28);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    #v-speed {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.09s ease-out;
+    }
+
+    #v-mud {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    #v-ash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(215, 206, 198, 0.92), rgba(145, 134, 126, 0.86) 55%, rgba(72, 62, 58, 0.95) 100%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+    }
+
+    #v-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 18%, rgba(255, 224, 165, 0.72) 0%, rgba(255, 132, 62, 0.34) 36%, transparent 72%);
+      opacity: 0;
+      transition: opacity 0.12s linear;
+    }
+
+    #v-invert {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(178, 86, 255, 0.08) 0 3px, transparent 3px 9px),
+        radial-gradient(ellipse at center, transparent 48%, rgba(162, 54, 245, 0.62) 100%);
+      box-shadow: inset 0 0 70px rgba(206, 108, 255, 0.58);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+    }
+
+    #v-gravity {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(190, 20, 46, 0.72) 100%);
+      box-shadow: inset 0 0 100px rgba(255, 42, 66, 0.65);
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+
+    #v-crystal {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(160, 240, 255, 0.72) 45%, rgba(255, 226, 140, 0.45) 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease-out;
+    }
+
+    canvas#gl-canvas.bw-stop {
+      filter: grayscale(1) contrast(1.22) brightness(0.92);
+    }
+
+    #v-dir-left, #v-dir-right, #v-dir-back {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
+    }
+    #v-dir-left {
+      left: 0; top: 0; bottom: 0; width: 120px;
+      background: linear-gradient(90deg, rgba(255, 86, 62, 0.62), transparent);
+    }
+    #v-dir-right {
+      right: 0; top: 0; bottom: 0; width: 120px;
+      background: linear-gradient(270deg, rgba(255, 86, 62, 0.62), transparent);
+    }
+    #v-dir-back {
+      left: 0; right: 0; bottom: 0; height: 110px;
+      background: linear-gradient(0deg, rgba(255, 68, 52, 0.68), transparent);
+    }
+
+    /* Optional faint dot (OFF by default per spec) */
+    #v-dot {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      margin: -2.5px 0 0 -2.5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      display: none;
+      z-index: 9;
+    }
+
+    #v-pops {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .dmg-pop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 2px #000;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* ================= HUD ================= */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Top-center Boss bar */
+    #boss {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      width: min(580px, 64vw);
+      text-align: center;
+    }
+    .boss-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    #bten {
+      font-family: "Cinzel", "Be Vietnam Pro", serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff6e0;
+    }
+    #bsub {
+      font-size: 12px;
+      color: #cfd8ec;
+      font-weight: 500;
+    }
+    .bar-track {
+      position: relative;
+      height: 11px;
+      background: rgba(8, 10, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+    .bar-track i {
+      position: absolute;
+      inset: 0;
+      transform-origin: left;
+      display: block;
+      will-change: transform;
+    }
+    .bar-track i.tre {
+      background: rgba(255, 232, 175, 0.8);
+      transition: transform 0.48s 0.14s ease-out;
+    }
+    #bmau i.that {
+      background: linear-gradient(90deg, #b82135, #e64a38, #f2943e);
+    }
+    #bpoise-wrap {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #bpoise-lbl {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f3d285;
+      text-shadow: 0 1px 4px #000;
+      white-space: nowrap;
+    }
+    #bpoise {
+      flex: 1;
+      height: 5px;
+      border-color: rgba(240, 194, 100, 0.35);
+    }
+    #bpoise i.that {
+      background: linear-gradient(90deg, #d7972b, #ffe184);
+    }
+
+    /* Top-left timer / stage badge */
+    #top-left {
+      position: absolute;
+      left: 22px;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #stage-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #d7e2f7;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+    #timer-box {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--plate);
+      border: 1px solid var(--line-gold);
+      padding: 4px 10px;
+      border-radius: 5px;
+      width: fit-content;
+    }
+
+    /* Top-right utility buttons & live status tags */
+    #top-right {
+      position: absolute;
+      right: 22px;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .util-row {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--plate);
+      color: #e6eefc;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .icon-btn:hover {
+      background: rgba(24, 34, 56, 0.95);
+      border-color: rgba(92, 230, 255, 0.55);
+    }
+    #status-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .st-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+    }
+    .st-warn { color: #ffba6b; border-color: rgba(255, 165, 70, 0.55); }
+    .st-cyan { color: #7ff0ff; border-color: rgba(92, 230, 255, 0.55); }
+    .st-poison { color: #e2a4ff; border-color: rgba(185, 88, 255, 0.65); }
+    .st-gold { color: #ffe08a; border-color: rgba(240, 194, 100, 0.65); }
+
+    /* Bottom-left hero vitals */
+    #nguoi {
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      width: min(306px, 34vw);
+      background: var(--plate);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 60px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .meter-row:last-of-type { margin-bottom: 8px; }
+    .m-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .m-val {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: right;
+      color: #edf2ff;
+    }
+    #mau { height: 11px; }
+    #mau i.that { background: linear-gradient(90deg, #c7283f, #f2556b); }
+    #luc { height: 8px; }
+    #luc i.that { background: linear-gradient(90deg, #279d63, #5ce29c); }
+    #mana { height: 8px; }
+    #mana i.that { background: linear-gradient(90deg, #2a63cc, #5bb3ff); }
+    #khi { height: 6px; }
+    #khi i.that { background: linear-gradient(90deg, #d88a1e, #ffe17a); }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      color: #dbe5fa;
+    }
+    .q-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .kbd {
+      display: inline-block;
+      min-width: 19px;
+      padding: 1px 5px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* Bottom-right Combat Dock (Weapons + 4 Elements) */
+    #dock {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .dock-strip {
+      display: flex;
+      gap: 6px;
+      background: var(--plate);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .slot {
+      position: relative;
+      min-width: 68px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(16, 22, 36, 0.85);
+      text-align: center;
+      transition: border-color 0.14s, background 0.14s, transform 0.14s;
+    }
+    .slot.on {
+      border-color: var(--cyan);
+      background: rgba(20, 56, 78, 0.92);
+      box-shadow: inset 0 0 0 1px rgba(92, 230, 255, 0.35);
+    }
+    .slot .sk {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .slot .sn {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f4f7ff;
+      margin-top: 1px;
+    }
+    .slot.el-fire.on { border-color: #ff7a38; background: rgba(82, 30, 18, 0.92); }
+    .slot.el-wind.on { border-color: #5cf0c5; background: rgba(16, 68, 58, 0.92); }
+    .slot.el-earth.on { border-color: #e6b85c; background: rgba(74, 54, 22, 0.92); }
+    .slot.el-bolt.on { border-color: #b494ff; background: rgba(54, 34, 92, 0.92); }
+
+    #bow-bar-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 132px;
+      transform: translateX(-50%);
+      width: 180px;
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+    #bow-bar-wrap.on { opacity: 1; }
+    #bow-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffe9a8;
+      margin-bottom: 3px;
+      text-shadow: 0 1px 4px #000;
+    }
+    #bow-bar { height: 6px; border-color: rgba(255, 225, 130, 0.45); }
+    #bow-bar i.that { background: linear-gradient(90deg, #ff993a, #fff09a); }
+
+    /* Center Banner & Contextual Hint */
+    #bang {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 23%;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.45s;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+    #bang.hien { opacity: 1; }
+    #bang h2 {
+      font-family: "Cinzel", "Be Vietnam Pro", serif;
+      font-size: clamp(30px, 5vw, 56px);
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #fff4d8;
+    }
+    #bang p {
+      margin: 8px 0 0;
+      font-size: clamp(14px, 1.8vw, 19px);
+      color: #d6e0f5;
+    }
+
+    #nhac {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      background: rgba(8, 11, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      max-width: min(680px, 84vw);
+      text-align: center;
+      font-size: 13px;
+      color: #ecf2ff;
+    }
+    #nhac.hien { opacity: 1; }
+
+    /* Stage 6 Final Clash bar */
+    #clash {
+      position: absolute;
+      left: 50%;
+      bottom: 22%;
+      transform: translateX(-50%);
+      width: min(600px, 82vw);
+      text-align: center;
+    }
+    #clash b {
+      font-size: clamp(22px, 3.6vw, 34px);
+      text-shadow: 0 3px 14px #000;
+      color: #fff3cc;
+    }
+    #clash .bar-track {
+      height: 22px;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #ffd98a, #e08a1e);
+    }
+    #clash i { background: linear-gradient(90deg, #2b8fe8, #a6ecff); }
+
+    /* ================= TITLE / PAUSE / OUTCOME SHELL ================= */
+    #man {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(20px, 3.5vw, 44px);
+      background: linear-gradient(105deg, rgba(6, 9, 18, 0.9) 0%, rgba(7, 11, 20, 0.72) 52%, rgba(7, 10, 18, 0.36) 100%);
+      overflow-y: auto;
+    }
+
+    #man.modal-center {
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 16, 0.84);
+    }
+
+    #hop {
+      max-width: 780px;
+      width: 100%;
+    }
+    #man.modal-center #hop {
+      max-width: 620px;
+      background: var(--plate-strong);
+      border: 1px solid var(--line-gold);
+      border-radius: 12px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    .crest-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    #hop h1 {
+      font-family: "Cinzel", "Be Vietnam Pro", serif;
+      font-size: clamp(32px, 5.2vw, 60px);
+      line-height: 1.05;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff6e2;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+    }
+    .subtitle {
+      margin: 4px 0 14px;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    #ta {
+      max-width: 60ch;
+      color: #d2dcf2;
+      margin: 0 0 18px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button.primary {
+      font: inherit;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0b0e18;
+      background: var(--gold);
+      border: 1px solid #ffe4a1;
+      border-radius: 7px;
+      padding: 12px 24px;
+      min-height: 46px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    button.primary:hover { background: #ffd882; }
+    button.primary:active { transform: scale(0.98); }
+
+    button.phu {
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      color: #e8effd;
+      background: rgba(20, 28, 46, 0.85);
+      border: 1px solid rgba(190, 210, 240, 0.24);
+      border-radius: 7px;
+      padding: 10px 18px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button.phu:hover:not(:disabled) {
+      background: rgba(34, 48, 76, 0.94);
+      border-color: rgba(92, 230, 255, 0.55);
+    }
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* 6-Region Grid */
+    #tang {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0 0 18px;
+    }
+    @media (max-width: 720px) {
+      #tang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .reg-btn {
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 68px;
+      border-radius: 8px;
+      background: rgba(14, 20, 34, 0.86);
+      border: 1px solid rgba(185, 205, 235, 0.2);
+      color: #edf2ff;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .reg-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(24, 34, 54, 0.94);
+    }
+    .reg-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(16, 46, 68, 0.92);
+    }
+    .reg-btn .rk {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .reg-btn .rn {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #fff;
+    }
+    .reg-btn .rb {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Settings & Outcome Stats inside Modal */
+    #pause-settings {
+      margin: 14px 0 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background: rgba(16, 22, 36, 0.88);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .set-row input[type="range"] {
+      width: 170px;
+      accent-color: var(--cyan);
+    }
+    .set-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    #stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .stat-tile {
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: rgba(16, 22, 36, 0.88);
+      border: 1px solid var(--line);
+    }
+    .stat-tile span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stat-tile strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 18px;
+      color: #fff6de;
+    }
+
+    #nexus-summary {
+      font-size: 12px;
+      color: #b7c7e6;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #controls-foot {
+      font-size: 12px;
+      color: #b9c5df;
+      letter-spacing: 0.01em;
+      line-height: 1.7;
+      max-width: 980px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    #controls-foot strong { color: #fff; }
+
+    #loi {
+      color: #ff9c94;
+      white-space: pre-wrap;
+      font: 12px "JetBrains Mono", monospace;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body data-state="title">
+  <!-- Fullscreen Anime VFX Layer -->
+  <div id="vfx-layer">
+    <div id="v-time"></div>
+    <div id="v-mystic"></div>
+    <div id="v-poison"></div>
+    <div id="v-ash"></div>
+    <div id="v-glare"></div>
+    <div id="v-invert"></div>
+    <div id="v-gravity"></div>
+    <div id="v-zoom"></div>
+    <div id="v-hurt"></div>
+    <div id="v-parry"></div>
+    <div id="v-crystal"></div>
+    <div id="v-dir-left"></div>
+    <div id="v-dir-right"></div>
+    <div id="v-dir-back"></div>
+
+    <!-- Anime Speed Lines (4 corners on Dash) -->
+    <svg id="v-speed" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="rgba(225, 245, 255, 0.85)" stroke-linecap="round">
+        <line x1="0" y1="0" x2="210" y2="120" stroke-width="3" />
+        <line x1="0" y1="45" x2="185" y2="145" stroke-width="2" />
+        <line x1="70" y1="0" x2="240" y2="100" stroke-width="2.2" />
+        <line x1="0" y1="110" x2="155" y2="185" stroke-width="1.6" />
+        <line x1="1000" y1="0" x2="790" y2="120" stroke-width="3" />
+        <line x1="1000" y1="45" x2="815" y2="145" stroke-width="2" />
+        <line x1="930" y1="0" x2="760" y2="100" stroke-width="2.2" />
+        <line x1="1000" y1="110" x2="845" y2="185" stroke-width="1.6" />
+        <line x1="0" y1="600" x2="210" y2="480" stroke-width="3" />
+        <line x1="0" y1="550" x2="185" y2="455" stroke-width="2" />
+        <line x1="75" y1="600" x2="240" y2="500" stroke-width="2.2" />
+        <line x1="1000" y1="600" x2="790" y2="480" stroke-width="3" />
+        <line x1="1000" y1="550" x2="815" y2="455" stroke-width="2" />
+        <line x1="925" y1="600" x2="760" y2="500" stroke-width="2.2" />
+      </g>
+    </svg>
+
+    <!-- Swamp Mud Splatter (Stage 2 Dorgon Slam) -->
+    <svg id="v-mud" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="rgba(54, 41, 27, 0.86)">
+        <ellipse cx="145" cy="145" rx="44" ry="32" transform="rotate(-18 145 145)" />
+        <ellipse cx="178" cy="186" rx="14" ry="26" />
+        <ellipse cx="835" cy="130" rx="52" ry="36" transform="rotate(22 835 130)" />
+        <ellipse cx="810" cy="176" rx="12" ry="30" />
+        <ellipse cx="265" cy="465" rx="58" ry="30" transform="rotate(14 265 465)" />
+        <ellipse cx="760" cy="455" rx="64" ry="34" transform="rotate(-12 760 455)" />
+        <circle cx="330" cy="170" r="14" />
+        <circle cx="675" cy="195" r="16" />
+        <circle cx="115" cy="340" r="22" />
+        <circle cx="890" cy="325" r="24" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Optional Center Faint Aim Dot (OFF by default) -->
+  <div id="v-dot"></div>
+
+  <!-- World-Projected Floating Damage & Callouts -->
+  <div id="v-pops"></div>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud" class="an">
+    <div id="top-left">
+      <div id="stage-tag">Vùng 1 · Rừng Sương Mù Độc Dược</div>
+      <div id="timer-box" class="num an">15:00</div>
+    </div>
+
+    <div id="boss">
+      <div class="boss-head">
+        <b id="bten">Goblin Lord</b>
+        <span id="bsub" class="num"></span>
+      </div>
+      <div class="bar-track" id="bmau"><i class="tre"></i><i class="that"></i></div>
+      <div id="bpoise-wrap" class="an">
+        <span id="bpoise-lbl">Thế Đứng</span>
+        <div class="bar-track" id="bpoise"><i class="that"></i></div>
+      </div>
+    </div>
+
+    <div id="top-right">
+      <div class="util-row">
+        <button type="button" id="btn-mute" class="icon-btn" title="Tắt/Bật nhạc nền (M)" aria-label="Tắt hoặc bật nhạc nền" tabindex="-1">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button type="button" id="btn-pause" class="icon-btn" title="Tạm dừng & Cài đặt (Esc)" aria-label="Tạm dừng trò chơi" tabindex="-1">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>
+        </button>
+      </div>
+      <div id="status-strip"></div>
+    </div>
+
+    <div id="bang">
+      <h2></h2>
+      <p></p>
+    </div>
+
+    <div id="bow-bar-wrap">
+      <div id="bow-lbl" class="num">Lực Cung 0%</div>
+      <div class="bar-track" id="bow-bar"><i class="that"></i></div>
+    </div>
+
+    <div id="clash" class="an">
+      <b>BẤM LIÊN TỤC Chuột trái hoặc J!</b>
+      <div class="bar-track"><i></i></div>
+    </div>
+
+    <div id="nhac"></div>
+
+    <!-- Bottom-left Hero Vitals -->
+    <div id="nguoi">
+      <div class="meter-row">
+        <span class="m-kicker">SINH LỰC</span>
+        <div class="bar-track" id="mau"><i class="tre"></i><i class="that"></i></div>
+        <span id="mau-num" class="m-val num">100/100</span>
+      </div>
+      <div class="meter-row">
+        <span class="m-kicker">THỂ LỰC</span>
+        <div class="bar-track" id="luc"><i class="that"></i></div>
+        <span id="luc-num" class="m-val num">100/100</span>
+      </div>
+      <div class="meter-row">
+        <span class="m-kicker">MA LỰC</span>
+        <div class="bar-track" id="mana"><i class="that"></i></div>
+        <span id="mana-num" class="m-val num">100/100</span>
+      </div>
+      <div class="meter-row">
+        <span class="m-kicker">KIẾM KHÍ</span>
+        <div class="bar-track" id="khi"><i class="that"></i></div>
+        <span id="khi-num" class="m-val num">0%</span>
+      </div>
+      <div class="quick-row">
+        <span class="q-item"><span class="kbd">Q</span> <span id="binh">Bình 3</span></span>
+        <span class="q-item"><span class="kbd">F</span> <span id="mystic-cd">Tâm Nhãn</span></span>
+        <span class="q-item" id="torch-hud"><span class="kbd">T</span> <span id="torch-txt">Đuốc Tắt</span></span>
+      </div>
+    </div>
+
+    <!-- Bottom-right Combat Slots -->
+    <div id="dock">
+      <div class="dock-strip" aria-label="Vũ khí góc nhìn thứ nhất">
+        <div class="slot on" id="w-sword"><span class="sk">[1]</span><span class="sn">Kiếm</span></div>
+        <div class="slot" id="w-bow"><span class="sk">[2]</span><span class="sn">Cung</span></div>
+        <div class="slot" id="w-staff"><span class="sk">[3]</span><span class="sn">Gậy</span></div>
+      </div>
+      <div class="dock-strip" aria-label="Tứ Đại Nguyên Tố">
+        <div class="slot el-fire on" id="el-0"><span class="sk">[Z]</span><span class="sn">Hỏa</span></div>
+        <div class="slot el-wind" id="el-1"><span class="sk">[X]</span><span class="sn">Phong</span></div>
+        <div class="slot el-earth" id="el-2"><span class="sk">[C]</span><span class="sn">Thổ</span></div>
+        <div class="slot el-bolt" id="el-3"><span class="sk">[V]</span><span class="sn">Lôi</span></div>
+        <div class="slot" id="el-cast"><span class="sk">[E]</span><span class="sn" id="el-cast-txt">Niệm</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title / Pause / Victory / Defeat Overlay -->
+  <div id="man">
+    <div id="hop">
+      <div class="crest-row">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" stroke="#f0c264" stroke-width="2.2" fill="rgba(240,194,100,0.08)" />
+          <path d="M32 12 L37 36 L32 52 L27 36 Z" fill="#5ce6ff" opacity="0.9" />
+          <path d="M20 34 L44 34" stroke="#f0c264" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="32" cy="24" r="4" fill="#fff6de" />
+        </svg>
+        <div>
+          <h1 id="tieu">AETHELGARD</h1>
+          <div class="subtitle" id="sub-tieu">Lục Địa Bị Phong Ấn · Góc Nhìn Thứ Nhất</div>
+        </div>
+      </div>
+      <p id="ta">Đang khởi tạo đấu trường 3D...</p>
+
+      <div id="stats-grid" class="an"></div>
+
+      <div id="pause-settings" class="an">
+        <div class="set-row">
+          <span>Độ nhạy xoay chuột</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="range" id="opt-sens" min="0.4" max="2.5" step="0.1" value="1.0" />
+            <span id="opt-sens-val" class="num">1.0x</span>
+          </div>
+        </div>
+        <div class="set-row">
+          <label for="opt-dot">
+            <input type="checkbox" id="opt-dot" />
+            <span>Hiện chấm ngắm mờ ở tâm màn hình (tắt mặc định)</span>
+          </label>
+        </div>
+        <div class="set-row">
+          <label for="opt-music">
+            <input type="checkbox" id="opt-music" checked />
+            <span>Bật nhạc nền chiến đấu (M)</span>
+          </label>
+        </div>
+        <div class="set-row">
+          <label for="opt-comfort">
+            <input type="checkbox" id="opt-comfort" />
+            <span>Giảm chóng mặt khi Đảo Ngược Không Gian (Vùng 4)</span>
+          </label>
+        </div>
+        <div id="nexus-summary" class="num"></div>
+      </div>
+
+      <div id="nut" class="btn-row"></div>
+      <div id="tang"></div>
+      <div id="loi"></div>
+    </div>
+
+    <div id="controls-foot">
+      <strong>WASD</strong> Di chuyển · <strong>Space</strong> Nhảy · <strong>Shift</strong> Dash i-frame · <strong>F</strong> Tâm Nhãn (Slow-mo 0.3x) · <strong>1/2/3</strong> Kiếm / Cung / Gậy · <strong>Chuột Trái/Phải</strong> Tấn công / Parry (Kiếm) hoặc Ưng Nhãn Zoom (Cung) · <strong>R</strong> Mưa Tên (Cung) · <strong>Z/X/C/V + E</strong> Hỏa / Phong / Thổ / Lôi · <strong>T</strong> Đuốc (Vùng 1) · <strong>Q</strong> Bình máu · <strong>Esc</strong> Tạm dừng
+    </div>
+  </div>
+
+  <script src="am-thanh.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
