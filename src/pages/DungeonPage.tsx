@@ -232,7 +232,7 @@ export function DungeonPage() {
         <iframe
           ref={iframeRef}
           title="AETHELGARD — Lục Địa Bị Phong Ấn (FPV)"
-          src={`/aethelgard/index.html?autostart=1&stage=${selectedStage}`}
+          src={`./aethelgard/index.html?autostart=1&stage=${selectedStage}`}
           onLoad={pushConfigToIframe}
           allow="pointer-lock; fullscreen; autoplay"
           className="h-full w-full flex-1 border-0 bg-[#060911]"
